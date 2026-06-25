@@ -63,6 +63,8 @@ function withCors(response: Response, cors: CorsResolution): Response {
   for (const [key, value] of Object.entries(cors.headers)) {
     headers.set(key, value)
   }
+  headers.set('X-Content-Type-Options', 'nosniff')
+  headers.set('X-Frame-Options', 'DENY')
   return new Response(response.body, {
     status: response.status,
     headers,

@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto'
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import os from 'node:os'
 import { ApiError } from '../middleware/errorHandler.js'
 import { ManagedSettingsService } from './managedSettingsService.js'
@@ -781,7 +781,11 @@ export class H5AccessService {
       return false
     }
 
-    return hashToken(token) === h5Access.tokenHash
+    const candidateHash = hashToken(token)
+    const storedHash = h5Access.tokenHash
+    const candidateBuf = Buffer.from(candidateHash, 'hex')
+    const storedBuf = Buffer.from(storedHash, 'hex')
+    return candidateBuf.length === storedBuf.length && timingSafeEqual(candidateBuf, storedBuf)
   }
 
   async isOriginAllowed(origin: string | null | undefined): Promise<boolean> {

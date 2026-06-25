@@ -3,14 +3,21 @@
  */
 
 export function corsHeaders(origin?: string | null): Record<string, string> {
-  const allowedOrigin = origin || 'http://localhost:3000'
+  // Only reflect origins that are loopback or file:// — do not blindly echo
+  // arbitrary remote origins even in local-only mode, to mitigate DNS rebinding.
+  const safeOrigin = (origin && isLocalOrFileOrigin(origin)) ? origin : 'http://localhost:3000'
   return {
-    'Access-Control-Allow-Origin': allowedOrigin,
+    'Access-Control-Allow-Origin': safeOrigin,
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   }
+}
+
+function isLocalOrFileOrigin(origin: string): boolean {
+  if (origin === 'file://') return true
+  return isLoopbackBrowserOrigin(origin)
 }
 
 function baseCorsHeaders(): Record<string, string> {
