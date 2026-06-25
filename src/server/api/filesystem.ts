@@ -184,8 +184,8 @@ async function handleBrowse(url: URL): Promise<Response> {
       parentPath: path.dirname(resolvedPath),
       entries: entries_list,
     })
-  } catch (err) {
-    return json({ error: `Cannot read directory: ${err}`, path: resolvedPath }, 500)
+  } catch {
+    return json({ error: 'Cannot read directory' }, 500)
   }
 }
 

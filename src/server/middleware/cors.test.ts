@@ -7,13 +7,16 @@ describe('corsHeaders', () => {
     expect(corsHeaders('http://localhost:3000')['Access-Control-Allow-Origin']).toBe('http://localhost:3000')
   })
 
-  it('echoes explicit origins for open H5 responses', () => {
-    expect(corsHeaders('https://example.com')['Access-Control-Allow-Origin']).toBe('https://example.com')
+  it('falls back to localhost for non-local origins', () => {
+    expect(corsHeaders('https://example.com')['Access-Control-Allow-Origin']).toBe('http://localhost:3000')
   })
 
-  it('allows arbitrary origins while H5 access is open', () => {
-    expect(corsHeaders('https://example.com')['Access-Control-Allow-Origin']).toBe('https://example.com')
+  it('falls back to localhost for null origin', () => {
     expect(corsHeaders(null)['Access-Control-Allow-Origin']).toBe('http://localhost:3000')
+  })
+
+  it('reflects file:// origin', () => {
+    expect(corsHeaders('file://')['Access-Control-Allow-Origin']).toBe('file://')
   })
 })
 

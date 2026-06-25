@@ -5,6 +5,7 @@
  * 验证请求头中的 Authorization: Bearer <key> 与 .env 中的 ANTHROPIC_API_KEY 是否匹配。
  */
 
+import { timingSafeEqual } from 'node:crypto'
 import { H5AccessService } from '../services/h5AccessService.js'
 
 type AuthResult = { valid: boolean; error?: string }
@@ -34,7 +35,7 @@ export function validateAuth(req: Request): AuthResult {
     return { valid: false, error: 'Server ANTHROPIC_API_KEY not configured' }
   }
 
-  if (parsedAuth.token !== apiKey) {
+  if (!timingSafeTokenEqual(parsedAuth.token, apiKey)) {
     return { valid: false, error: 'Invalid API key' }
   }
 
@@ -44,6 +45,20 @@ export function validateAuth(req: Request): AuthResult {
 /**
  * Helper to check auth and return 401 if invalid
  */
+/**
+ * Constant-time string comparison to prevent timing attacks on token validation.
+ */
+function timingSafeTokenEqual(a: string, b: string): boolean {
+  const aBuf = Buffer.from(a, 'utf-8')
+  const bBuf = Buffer.from(b, 'utf-8')
+  if (aBuf.length !== bBuf.length) {
+    // Compare against self to maintain constant time even for length mismatches.
+    timingSafeEqual(aBuf, aBuf)
+    return false
+  }
+  return timingSafeEqual(aBuf, bBuf)
+}
+
 export async function validateRequestAuth(
   req: Request,
   tokenOverride?: string | null,
